@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="bg">
 <head>
@@ -7,7 +8,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.png">
   <meta name="theme-color" content="#10b981">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans pb-10">
   <header class="bg-emerald-600 text-white p-4 shadow-md sticky top-0 z-10 flex items-center gap-3">
@@ -19,6 +20,15 @@
   </header>
 
   <main class="max-w-md mx-auto p-4 space-y-5">
+    <section class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200 space-y-2">
+      <label class="block text-xs font-bold text-amber-900">🔑 Google Gemini API Ключ:</label>
+      <div class="flex gap-2">
+        <input id="api-key-input" type="password" placeholder="Постави ключа AQ... тук" class="flex-1 p-2 border border-amber-300 rounded-xl text-xs bg-white">
+        <button onclick="saveKey()" class="bg-amber-600 text-white px-3 py-2 rounded-xl text-xs font-semibold">Запази</button>
+      </div>
+      <p id="key-status" class="text-xs text-emerald-700 font-medium hidden">✓ Ключът е запазен на телефона!</p>
+    </section>
+
     <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
       <label class="block text-sm font-semibold text-slate-700 mb-2">Избери клас:</label>
       <div class="grid grid-cols-3 gap-2" id="grade-selector">
@@ -35,7 +45,7 @@
         <span>📷 Качи снимка на страница или тетрадка</span>
         <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhoto(this)">
       </label>
-      <p id="photo-status" class="text-xs text-emerald-600 hidden font-medium">✓ Снимката е прикачена!</p>
+      <p id="photo-status" class="text-xs text-emerald-600 hidden font-medium">✓ Снимката е готова за разчитане!</p>
     </section>
 
     <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
@@ -62,7 +72,7 @@
 
     <section id="output-box" class="hidden bg-white p-4 rounded-2xl shadow-sm border border-emerald-200 space-y-3">
       <h2 id="output-title" class="font-bold text-emerald-800 text-base"></h2>
-      <div id="output-content" class="text-sm text-slate-700 leading-relaxed space-y-2"></div>
+      <div id="output-content" class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap"></div>
     </section>
 
     <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2">
@@ -71,12 +81,31 @@
         <input id="chat-input" type="text" placeholder="Задай уточняващ въпрос..." class="flex-1 p-2.5 border border-slate-200 rounded-xl text-sm">
         <button onclick="askTutor()" class="bg-emerald-600 text-white px-4 rounded-xl text-sm font-medium">Питай</button>
       </div>
-      <p id="chat-reply" class="text-xs text-slate-600 pt-1"></p>
+      <div id="chat-reply" class="text-xs text-slate-700 pt-1 whitespace-pre-wrap"></div>
     </section>
   </main>
 
   <script>
     let currentGrade = '1-4 клас';
+    let imageBase64 = null;
+    let imageMime = null;
+
+    window.onload = () => {
+      const saved = localStorage.getItem('gemini_key');
+      if (saved) {
+        document.getElementById('api-key-input').value = saved;
+        document.getElementById('key-status').classList.remove('hidden');
+      }
+    };
+
+    function saveKey() {
+      const val = document.getElementById('api-key-input').value.trim();
+      if (val) {
+        localStorage.setItem('gemini_key', val);
+        document.getElementById('key-status').classList.remove('hidden');
+      }
+    }
+
     function selectGrade(btn, grade) {
       currentGrade = grade;
       document.querySelectorAll('.grade-btn').forEach(b => {
@@ -84,24 +113,69 @@
       });
       btn.className = 'grade-btn py-2 px-3 rounded-xl text-sm font-medium bg-emerald-600 text-white';
     }
+
     function handlePhoto(input) {
-      if (input.files && input.files[0]) {
+      const file = input.files[0];
+      if (!file) return;
+      imageMime = file.type;
+      const reader = new FileReader();
+      reader.onload = () => {
+        imageBase64 = reader.result.split(',')[1];
         document.getElementById('photo-status').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function callGemini(promptText, targetEl) {
+      const key = localStorage.getItem('gemini_key') || document.getElementById('api-key-input').value.trim();
+      if (!key) {
+        targetEl.textContent = 'Моля, първо постави своя API ключ в жълтото поле най-отгоре и натисни Запази.';
+        return;
+      }
+      targetEl.textContent = 'Учителят мисли... ⏳';
+      const parts = [{ text: promptText }];
+      if (imageBase64) {
+          parts.push({ inlineData: { mimeType: imageMime, data: imageBase64 } });
+      }
+      try {
+        const res = await fetch(`https://googleapis.com{key}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts }] })
+        });
+        const data = await res.json();
+        if (data.error) {
+          targetEl.textContent = 'Грешка от Google: ' + data.error.message;
+        } else {
+          targetEl.textContent = data.candidates[0].content.parts[0].text;
+        }
+      } catch (e) {
+        targetEl.textContent = 'Възникна грешка при връзката. Провери интернета и ключа.';
       }
     }
+
     function runMode(mode) {
+      const text = document.getElementById('user-input').value;
       const box = document.getElementById('output-box');
       const title = document.getElementById('output-title');
       const content = document.getElementById('output-content');
       box.classList.remove('hidden');
       title.textContent = `${mode} (${currentGrade})`;
-      content.innerHTML = `<p>Тук ще се показва отговорът на изкуствения интелект, адаптиран за <strong>${currentGrade}</strong>.</p>
-      <p class="text-xs text-slate-500">Забележка: За да генерира реални отговори по всяко домашно, към този интерфейс трябва да се свърже безплатен API ключ (например от Google AI Studio).</p>`;
+
+      let instruction = `Ти си учител в българско училище. Отговаряй на ясен, естествен български език, съобразен с нивото на ученик в ${currentGrade}. `;
+      if (mode === 'Урок и преразказ') instruction += 'Обясни урока лесно и разбираемо, извади кратък план и най-важните понятия.';
+      if (mode === 'Математика / Задачи') instruction += 'Реши задачата подробно на ясни номерирани стъпки (Стъпка 1, Стъпка 2...), като обясняваш всяко правило или формула.';
+      if (mode === 'Правопис и стил') instruction += 'Провери текста за правописни, пунктуационни и граматични грешки, покажи поправения вариант и обясни правилата.';
+      if (mode === 'Помощ за есе') instruction += 'Направи структуриран план за есе/съчинение (Увод, Теза, Аргументи, Заключение) и насочващи въпроси, без да пишеш целия текст вместо ученика.';
+
+      callGemini(`${instruction}\n\nМатериал от ученика: ${text}`, content);
     }
+
     function askTutor() {
       const q = document.getElementById('chat-input').value;
       if (!q) return;
-      document.getElementById('chat-reply').textContent = `Учителят (${currentGrade}): Чудесен въпрос за "${q}"! Свържи ме с AI ключ, за да отговарям на живо.`;
+      const context = document.getElementById('user-input').value;
+      callGemini(`Ти си учител за ${currentGrade}. Отговори кратко и ясно на български на въпроса: "${q}". Контекст от урока: ${context}`, document.getElementById('chat-reply'));
     }
   </script>
 </body>
