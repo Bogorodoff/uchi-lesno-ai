@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Учи Лесно AI</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icon.png">
+  <meta name="theme-color" content="#10b981">
+  <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans pb-10">
+  <header class="bg-emerald-600 text-white p-4 shadow-md sticky top-0 z-10 flex items-center gap-3">
+    <img src="/icon.png" alt="Лого" class="w-10 h-10 rounded-xl bg-white p-0.5">
+    <div>
+      <h1 class="text-xl font-bold leading-tight">Учи Лесно AI</h1>
+      <p class="text-xs text-emerald-100">Твоят интелигентен помощник (1–12 клас)</p>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto p-4 space-y-5">
+    <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+      <label class="block text-sm font-semibold text-slate-700 mb-2">Избери клас:</label>
+      <div class="grid grid-cols-3 gap-2" id="grade-selector">
+        <button onclick="selectGrade(this, '1-4 клас')" class="grade-btn py-2 px-3 rounded-xl text-sm font-medium bg-emerald-600 text-white">1–4 клас</button>
+        <button onclick="selectGrade(this, '5-7 клас')" class="grade-btn py-2 px-3 rounded-xl text-sm font-medium bg-slate-100 text-slate-700">5–7 клас</button>
+        <button onclick="selectGrade(this, '8-12 клас')" class="grade-btn py-2 px-3 rounded-xl text-sm font-medium bg-slate-100 text-slate-700">8–12 клас</button>
+      </div>
+    </section>
+
+    <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+      <label class="block text-sm font-semibold text-slate-700">Въведи урок, задача или тема:</label>
+      <textarea id="user-input" rows="4" placeholder="Постави текст от учебника, условие на задача или тема за есе..." class="w-full p-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+      <label class="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-orange-50 text-orange-700 border border-orange-200 rounded-xl text-sm font-medium cursor-pointer">
+        <span>📷 Качи снимка на страница или тетрадка</span>
+        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhoto(this)">
+      </label>
+      <p id="photo-status" class="text-xs text-emerald-600 hidden font-medium">✓ Снимката е прикачена!</p>
+    </section>
+
+    <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+      <label class="block text-sm font-semibold text-slate-700 mb-2">С какво да помогна?</label>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="runMode('Урок и преразказ')" class="p-3 text-left rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200">
+          <div class="font-semibold text-sm text-emerald-900">📖 Урок и преразказ</div>
+          <div class="text-xs text-emerald-700 mt-0.5">Обясни ми лесно</div>
+        </button>
+        <button onclick="runMode('Математика / Задачи')" class="p-3 text-left rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200">
+          <div class="font-semibold text-sm text-orange-900">🧮 Задачи</div>
+          <div class="text-xs text-orange-700 mt-0.5">Стъпка по стъпка</div>
+        </button>
+        <button onclick="runMode('Правопис и стил')" class="p-3 text-left rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200">
+          <div class="font-semibold text-sm text-teal-900">✍️ Правопис</div>
+          <div class="text-xs text-teal-700 mt-0.5">Проверка на текст</div>
+        </button>
+        <button onclick="runMode('Помощ за есе')" class="p-3 text-left rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200">
+          <div class="font-semibold text-sm text-rose-900">💡 Есе / Съчинение</div>
+          <div class="text-xs text-rose-700 mt-0.5">План и аргументи</div>
+        </button>
+      </div>
+    </section>
+
+    <section id="output-box" class="hidden bg-white p-4 rounded-2xl shadow-sm border border-emerald-200 space-y-3">
+      <h2 id="output-title" class="font-bold text-emerald-800 text-base"></h2>
+      <div id="output-content" class="text-sm text-slate-700 leading-relaxed space-y-2"></div>
+    </section>
+
+    <section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2">
+      <h3 class="text-sm font-semibold text-slate-700">🤖 Питай учителя</h3>
+      <div class="flex gap-2">
+        <input id="chat-input" type="text" placeholder="Задай уточняващ въпрос..." class="flex-1 p-2.5 border border-slate-200 rounded-xl text-sm">
+        <button onclick="askTutor()" class="bg-emerald-600 text-white px-4 rounded-xl text-sm font-medium">Питай</button>
+      </div>
+      <p id="chat-reply" class="text-xs text-slate-600 pt-1"></p>
+    </section>
+  </main>
+
+  <script>
+    let currentGrade = '1-4 клас';
+    function selectGrade(btn, grade) {
+      currentGrade = grade;
+      document.querySelectorAll('.grade-btn').forEach(b => {
+        b.className = 'grade-btn py-2 px-3 rounded-xl text-sm font-medium bg-slate-100 text-slate-700';
+      });
+      btn.className = 'grade-btn py-2 px-3 rounded-xl text-sm font-medium bg-emerald-600 text-white';
+    }
+    function handlePhoto(input) {
+      if (input.files && input.files[0]) {
+        document.getElementById('photo-status').classList.remove('hidden');
+      }
+    }
+    function runMode(mode) {
+      const box = document.getElementById('output-box');
+      const title = document.getElementById('output-title');
+      const content = document.getElementById('output-content');
+      box.classList.remove('hidden');
+      title.textContent = `${mode} (${currentGrade})`;
+      content.innerHTML = `<p>Тук ще се показва отговорът на изкуствения интелект, адаптиран за <strong>${currentGrade}</strong>.</p>
+      <p class="text-xs text-slate-500">Забележка: За да генерира реални отговори по всяко домашно, към този интерфейс трябва да се свърже безплатен API ключ (например от Google AI Studio).</p>`;
+    }
+    function askTutor() {
+      const q = document.getElementById('chat-input').value;
+      if (!q) return;
+      document.getElementById('chat-reply').textContent = `Учителят (${currentGrade}): Чудесен въпрос за "${q}"! Свържи ме с AI ключ, за да отговарям на живо.`;
+    }
+  </script>
+</body>
+</html>
