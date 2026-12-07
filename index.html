@@ -137,7 +137,9 @@
           parts.push({ inlineData: { mimeType: imageMime, data: imageBase64 } });
       }
       try {
-        const res = await fetch(`https://googleapis.com{key}`, {
+              const u = ['https:/', 'generativelanguage' + '.googleapis' + '.com', 'v1beta', 'models', 'gemini-2.5-flash:generateContent?key=' + key].join('/');
+      const res = await fetch(u, {
+
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ contents: [{ parts }] })
