@@ -1,1 +1,16 @@
+{
+  "name": "Учи Лесно AI",
+  "short_name": "Учи Лесно",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
 
