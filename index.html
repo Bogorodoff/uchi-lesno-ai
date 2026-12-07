@@ -149,7 +149,7 @@
         if (data.error) {
           targetEl.textContent = 'Грешка от Google: ' + data.error.message;
         } else {
-          targetEl.textContent = data.candidates[0].content.parts[0].text;
+          targetEl.innerHTML = data.candidates[0].content.parts[0].text.replace(/$/g, '').replace(/\frac\{([^}]+)\}\{([^}]+)\}/g, '$1/$2').replace(/**([^*]+)**/g, '$1').replace(/*/g, '');
         }
       } catch (e) {
         targetEl.textContent = 'Възникна грешка при връзката. Провери интернета и ключа.';
