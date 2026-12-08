@@ -177,7 +177,7 @@
       const q = document.getElementById('chat-input').value;
       if (!q) return;
       const context = document.getElementById('user-input').value;
-      callGemini(`Ти си учител за ${currentGrade}. Отговори кратко и ясно на български на въпроса: "${q}". Контекст от урока: ${context}`, document.getElementById('chat-reply'));
+            callGemini(`Ти си учител за ${currentGrade}. Никога не използвай LaTeX или долари, пиши дробите като 2/3. Отговори кратко и ясно на български на въпроса: "${q}". Контекст от урока: ${context}`, document.getElementById('chat-reply'));
     }
   </script>
 </body>
