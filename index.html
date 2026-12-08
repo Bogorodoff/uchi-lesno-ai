@@ -164,12 +164,27 @@
       rec.start();
     }
 
-    function speakOut(){
-      window.speechSynthesis.cancel();
+        async function speakOut(){
       var txt=document.getElementById('output-content').textContent;
-      if(!txt)return;
-      var u=new SpeechSynthesisUtterance(txt);u.lang='bg-BG';u.rate=1.0;
-      window.speechSynthesis.speak(u);
+      var k=localStorage.getItem('gemini_key')||document.getElementById('api-key').value.trim();
+      if(!txt||!k)return;
+      var b=event.target,old=b.textContent;
+      b.textContent='⏳ Зарежда...';
+      try{
+        var h='generativelanguage'+'.googleapis'+'.com';
+        var u='https://'+h+'/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key='+encodeURIComponent(k);
+        var res=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Прочети на български: '+txt.slice(0,800)}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Aoede'}}}}})});
+        var d=await res.json();
+        var raw=atob(d.candidates[0].content.parts[0].inlineData.data);
+        var buf=new ArrayBuffer(44+raw.length),v=new DataView(buf);
+        var w=function(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+        w(0,'RIFF');v.setUint32(4,36+raw.length,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,24000,true);v.setUint32(28,48000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,raw.length,true);
+        for(var i=0;i<raw.length;i++)v.setUint8(44+i,raw.charCodeAt(i));
+        new Audio(URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))).play();
+      }catch(e){alert('Грешка при четене.');}
+      b.textContent=old;
+    }
+
     }
 
     function run(mode){
