@@ -9,8 +9,8 @@
   <meta name="theme-color" content="#059669">
   <style>
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-    body{margin:0;background:#f8fafc;color:#1e293b;padding-bottom:40px}
-    header{background:#059669;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+    body{margin:0;background:#f8fafc;color:#1e293b;padding-bottom:40px;overflow-x:hidden}
+    header{background:#059669;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
     header img{width:40px;height:40px;border-radius:10px;background:#fff;padding:2px}
     header h1{margin:0;font-size:18px}
     header p{margin:2px 0 0;font-size:12px;color:#d1fae5}
@@ -26,8 +26,13 @@
     .grades{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
     .grade-btn{padding:10px;background:#f1f5f9;color:#334155;font-size:13px}
     .grade-btn.active{background:#059669;color:#fff}
-    .photo-box{margin-top:10px;background:#fff7ed;border:1px dashed #fdba74;padding:12px;border-radius:12px;text-align:center}
-    .photo-box span{display:block;font-size:13px;font-weight:700;color:#9a3412;margin-bottom:6px}
+    .cam-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    .cam-btn{position:relative;overflow:hidden;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;padding:10px;border-radius:12px;text-align:center;font-size:13px;font-weight:700}
+    .cam-btn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+    .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .thumb-item{position:relative;width:58px;height:58px}
+    .thumb-item img{width:100%;height:100%;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1}
+    .thumb-del{position:absolute;top:-5px;right:-5px;background:#e11d48;color:#fff;width:18px;height:18px;border-radius:50%;font-size:11px;padding:0;line-height:18px}
     .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
     .mode-btn{padding:12px;text-align:left;border:1px solid}
     .mode-btn b{display:block;font-size:13px}
@@ -66,21 +71,21 @@
     </section>
 
     <section class="card">
-      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
-        <label class="title" style="margin:0">Въведи урок, задача или тема:</label>
-        <button onclick="clearAll()" style="background:none;color:#64748b;font-size:12px;text-decoration:underline">Изчисти</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <label class="title" style="margin:0">Въведи урок или задача:</label>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button id="mic-btn" onclick="startVoice('inp')" style="background:#e0f2fe;color:#0369a1;padding:5px 10px;font-size:12px">🎤 Диктувай</button>
+          <button onclick="clearAll()" style="background:none;color:#64748b;font-size:12px;text-decoration:underline;padding:0">Изчисти</button>
+        </div>
       </div>
-      <textarea id="inp" rows="4" placeholder="Постави текст от учебника, условие на задача или тема..."></textarea>
-      <div class="photo-box">
-        <span>📷 Качи снимка на страница или тетрадка:</span>
-        <input type="file" id="photo" accept="image/*" onchange="loadImg(this)">
+      <textarea id="inp" rows="3" placeholder="Напиши, продиктувай с микрофона или снимай..."></textarea>
+      
+      <div class="cam-grid">
+        <div class="cam-btn">📸 Снимай (Камера)<input type="file" accept="image/*" capture="environment" onchange="addImgs(this)"></div>
+        <div class="cam-btn">🖼️ От галерия (1+)<input type="file" accept="image/*" multiple onchange="addImgs(this)"></div>
       </div>
-      <div id="prev-box" class="hidden" style="display:flex;align-items:center;gap:10px;margin-top:10px;background:#f1f5f9;padding:8px;border-radius:12px">
-        <img id="prev-img" style="width:52px;height:52px;object-fit:cover;border-radius:8px">
-        <div style="flex:1;font-size:12px;font-weight:700;color:#047857">✓ Снимката е готова!</div>
-        <button onclick="delImg()" style="background:#ffe4e6;color:#be123c;padding:6px 10px">✕</button>
-      </div>
-      <div id="err" class="err hidden">⚠️ Моля, първо напиши текст или качи снимка!</div>
+      <div id="thumbs" class="thumbs"></div>
+      <div id="err" class="err hidden">⚠️ Моля, първо напиши текст, продиктувай или качи снимка!</div>
     </section>
 
     <section class="card">
@@ -94,70 +99,110 @@
     </section>
 
     <section id="out-box" class="card hidden" style="border-color:#6ee7b7">
-      <h2 id="out-title" style="margin:0 0 8px;font-size:16px;color:#065f46"></h2>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h2 id="out-title" style="margin:0;font-size:16px;color:#065f46"></h2>
+        <button onclick="speakOut()" style="background:#d1fae5;color:#065f46;padding:6px 10px;font-size:12px">🔊 Прочети</button>
+      </div>
       <div id="output-content"></div>
     </section>
 
     <section class="card">
       <label class="title">🤖 Питай учителя</label>
       <div class="row">
-        <input id="q-inp" type="text" placeholder="Задай уточняващ въпрос...">
+        <input id="q-inp" type="text" placeholder="Задай въпрос...">
+        <button onclick="startVoice('q-inp')" style="background:#e0f2fe;color:#0369a1;padding:0 12px;font-size:16px">🎤</button>
         <button class="btn-green" onclick="ask()">Питай</button>
       </div>
       <div id="chat-reply" style="margin-top:10px;font-size:13px"></div>
     </section>
   </main>
     <script>
-    var grade='1-4 клас',img64=null;
+    var grade='1-4 клас',imgs=[];
     window.onload=function(){var k=localStorage.getItem('gemini_key');if(k){document.getElementById('api-key').value=k;document.getElementById('key-ok').classList.remove('hidden')}};
     function saveKey(){var v=document.getElementById('api-key').value.trim();if(v){localStorage.setItem('gemini_key',v);document.getElementById('key-ok').classList.remove('hidden')}}
     function setGrade(b,g){grade=g;document.querySelectorAll('.grade-btn').forEach(function(x){x.classList.remove('active')});b.classList.add('active')}
-    function loadImg(el){
-      var f=el.files&&el.files[0];if(!f)return;
+    
+    function addImgs(el){
+      var files=el.files;if(!files||!files.length)return;
       document.getElementById('err').classList.add('hidden');
-      var r=new FileReader();
-      r.onload=function(e){
-        var i=new Image();
-        i.onload=function(){
-          var c=document.createElement('canvas'),m=1200,w=i.width,h=i.height;
-          if(w>h&&w>m){h*=m/w;w=m}else if(h>m){w*=m/h;h=m}
-          c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);
-          var d=c.toDataURL('image/jpeg',0.85);
-          img64=d.split(',')[1];
-          document.getElementById('prev-img').src=d;
-          document.getElementById('prev-box').classList.remove('hidden');
-        };i.src=e.target.result;
-      };r.readAsDataURL(f);
+      for(var idx=0;idx<files.length;idx++){
+        (function(f){
+          var r=new FileReader();
+          r.onload=function(e){
+            var i=new Image();
+            i.onload=function(){
+              var c=document.createElement('canvas'),m=900,w=i.width,h=i.height;
+              if(w>h&&w>m){h*=m/w;w=m}else if(h>m){w*=m/h;h=m}
+              c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);
+              var d=c.toDataURL('image/jpeg',0.8);
+              imgs.push(d);
+              renderThumbs();
+            };i.src=e.target.result;
+          };r.readAsDataURL(f);
+        })(files[idx]);
+      }
+      el.value='';
     }
-    function delImg(){img64=null;document.getElementById('photo').value='';document.getElementById('prev-box').classList.add('hidden')}
-    function clearAll(){document.getElementById('inp').value='';delImg();document.getElementById('out-box').classList.add('hidden');document.getElementById('chat-reply').textContent='';document.getElementById('err').classList.add('hidden')}
+
+    function renderThumbs(){
+      var box=document.getElementById('thumbs');box.innerHTML='';
+      imgs.forEach(function(src,i){
+        box.innerHTML+='<div class="thumb-item"><img src="'+src+'"><button class="thumb-del" onclick="delImg('+i+')">✕</button></div>';
+      });
+    }
+    function delImg(i){imgs.splice(i,1);renderThumbs()}
+    function clearAll(){window.speechSynthesis.cancel();document.getElementById('inp').value='';imgs=[];renderThumbs();document.getElementById('out-box').classList.add('hidden');document.getElementById('chat-reply').textContent='';document.getElementById('err').classList.add('hidden')}
+
+    function startVoice(targetId){
+      var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(!SR){alert('Браузърът не поддържа гласово въвеждане.');return}
+      var rec=new SR();rec.lang='bg-BG';
+      var el=document.getElementById(targetId);
+      var oldPh=el.placeholder;el.placeholder='Слушам... Говори сега 🎙️';
+      rec.onresult=function(e){var t=e.results[0][0].transcript;el.value=(el.value?el.value+' ':'')+t};
+      rec.onend=function(){el.placeholder=oldPh};
+      rec.start();
+    }
+
+    function speakOut(){
+      window.speechSynthesis.cancel();
+      var txt=document.getElementById('output-content').textContent;
+      if(!txt)return;
+      var u=new SpeechSynthesisUtterance(txt);u.lang='bg-BG';u.rate=1.0;
+      window.speechSynthesis.speak(u);
+    }
+
     function run(mode){
       var t=document.getElementById('inp').value.trim();
-      if(!t&&!img64){document.getElementById('err').classList.remove('hidden');return}
+      if(!t&&!imgs.length){document.getElementById('err').classList.remove('hidden');return}
       document.getElementById('err').classList.add('hidden');
       document.getElementById('out-box').classList.remove('hidden');
       document.getElementById('out-title').textContent=mode+' ('+grade+')';
-            var p='Пиши на безупречен, чист книжовен български език, без русизми, чуждици и правописни грешки. Говори директно, ясно и без лигави обръщения. Използвай нормален, стегнат език за '+grade+'. Не слагай знаци # или ---. ';
-      if(mode==='Урок и преразказ')p+='Обясни урока лесно и направи кратък преразказ с основни точки.';
-      else if(mode==='Математика / Задачи')p+='Разчети задачата и я реши подробно стъпка по стъпка.';
-      else if(mode==='Правопис и стил')p+='Провери текста за грешки, покажи поправения вариант и обясни правилата.';
-      else p+='Направи ясен план за есе или съчинение (Увод, Теза, Аргументи, Заключение).';
-      send(p+'\n\nМатериал: '+(t||'(Виж снимката)'),document.getElementById('output-content'),true);
+      var p='Пиши на безупречен, чист книжовен български език, без русизми, чуждици и правописни грешки. Говори директно, ясно и без лигави обръщения. Използвай нормален, стегнат език за '+grade+'. Не слагай знаци # или ---. ';
+      if(mode==='Урок и преразказ')p+='Започни направо с темата. Обясни същината на урока с прости думи и извади най-важното в 4-5 кратки точки.';
+      else if(mode==='Математика / Задачи')p+='Започни направо с решението. Разчети задачата (от всички прикачени снимки) и я реши точно, стъпка по стъпка.';
+      else if(mode==='Правопис и стил')p+='Започни направо с поправката. Поправи грешките в текста и обясни накратко правилата.';
+      else p+='Започни направо с плана. Направи стегнат план за есе или съчинение (Увод, Теза, Аргументи, Заключение).';
+      send(p+'\n\nМатериал: '+(t||'(Виж прикачените снимки)'),document.getElementById('output-content'),true);
     }
+
     function ask(){
       var q=document.getElementById('q-inp').value.trim();if(!q)return;
       var ctx=document.getElementById('inp').value.trim(),prev=document.getElementById('output-content').textContent;
       document.getElementById('q-inp').value='';
-      send('Ти си учител за '+grade+'. Отговори кратко.\nУрок: '+ctx+'\nОтговор: '+prev+'\nВъпрос: '+q,document.getElementById('chat-reply'),false);
+      send('Отговори директно и ясно на чист книжовен български език без русизми за '+grade+'.\nУрок: '+ctx+'\nОтговор: '+prev+'\nВъпрос: '+q,document.getElementById('chat-reply'),false);
     }
+
     function send(txt,el,withImg){
       var k=localStorage.getItem('gemini_key')||document.getElementById('api-key').value.trim();
       if(!k){el.textContent='⚠️ Въведи API ключ най-отгоре!';return}
       el.textContent='Учителят мисли... ⏳';
       var parts=[{text:txt}];
-      if(withImg&&img64)parts.push({inlineData:{mimeType:'image/jpeg',data:img64}});
+      if(withImg&&imgs.length){
+        imgs.forEach(function(d){parts.push({inlineData:{mimeType:'image/jpeg',data:d.split(',')[1]}})});
+      }
       var h='generativelanguage'+'.googleapis'+'.com';
-      var u='https://'+h+'/v1beta/models/gemini-3.5-flash:generateContent?key='+encodeURIComponent(k);
+      var u='https://'+h+'/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(k);
       fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:parts}]})})
       .then(function(r){return r.json()})
       .then(function(d){
