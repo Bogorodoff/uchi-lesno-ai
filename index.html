@@ -1,252 +1,171 @@
 <!DOCTYPE html>
 <html lang="bg">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Учи Лесно AI</title>
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon.png">
-<meta name="theme-color" content="#10b981">
-<script src="tailwindcss.com"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Учи Лесно AI</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png">
+  <meta name="theme-color" content="#059669">
+  <style>
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+    body{margin:0;background:#f8fafc;color:#1e293b;padding-bottom:40px}
+    header{background:#059669;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+    header img{width:40px;height:40px;border-radius:10px;background:#fff;padding:2px}
+    header h1{margin:0;font-size:18px}
+    header p{margin:2px 0 0;font-size:12px;color:#d1fae5}
+    main{max-width:460px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:14px}
+    .card{background:#fff;padding:14px;border-radius:16px;border:1px solid #e2e8f0}
+    .key-card{background:#fffbeb;border-color:#fde68a}
+    .title{display:block;font-size:14px;font-weight:700;margin-bottom:8px;color:#334155}
+    .row{display:flex;gap:8px}
+    input[type=password],input[type=text],textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:12px;font-size:14px}
+    button{cursor:pointer;border:none;border-radius:12px;font-weight:600}
+    .btn-amber{background:#d97706;color:#fff;padding:10px 14px}
+    .btn-green{background:#059669;color:#fff;padding:10px 16px}
+    .grades{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .grade-btn{padding:10px;background:#f1f5f9;color:#334155;font-size:13px}
+    .grade-btn.active{background:#059669;color:#fff}
+    .photo-box{margin-top:10px;background:#fff7ed;border:1px dashed #fdba74;padding:12px;border-radius:12px;text-align:center}
+    .photo-box span{display:block;font-size:13px;font-weight:700;color:#9a3412;margin-bottom:6px}
+    .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .mode-btn{padding:12px;text-align:left;border:1px solid}
+    .mode-btn b{display:block;font-size:13px}
+    .mode-btn small{display:block;font-size:11px;margin-top:2px;font-weight:400}
+    .m-green{background:#ecfdf5;border-color:#a7f3d0;color:#064e3b}
+    .m-orange{background:#fff7ed;border-color:#fed7aa;color:#7c2d12}
+    .m-teal{background:#f0fdfa;border-color:#99f6e4;color:#134e4a}
+    .m-rose{background:#fff1f2;border-color:#fecdd3;color:#881337}
+    .hidden{display:none!important}
+    .err{color:#be123c;background:#fff1f2;border:1px solid #fecdd3;padding:10px;border-radius:10px;font-size:13px;font-weight:600;margin-top:8px}
+    #output-content,#chat-reply{font-size:14px;line-height:1.55;white-space:pre-wrap}
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans pb-16">
-<header class="bg-emerald-600 text-white p-4 shadow-md sticky top-0 z-10 flex items-center gap-3">
-<img src="icon.png" alt="Лого" onerror="this.style.display='none'" class="w-10 h-10 rounded-xl bg-white p-0.5">
-<div>
-<h1 class="text-xl font-bold leading-tight">Учи Лесно AI</h1>
-<p class="text-xs text-emerald-100">Твоят интелигентен помощник (1–12 клас)</p>
-</div>
-</header>
-<main class="max-w-md mx-auto p-4 space-y-5">
-<section class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200 space-y-2">
-<label class="block text-xs font-bold text-amber-900">🔑 Google Gemini API Ключ:</label>
-<div class="flex gap-2">
-<input id="api-key-input" type="password" placeholder="Постави ключа AIza... тук" class="flex-1 p-2 border border-amber-300 rounded-xl text-xs bg-white">
-<button onclick="saveKey()" class="bg-amber-600 text-white px-3 py-2 rounded-xl text-xs font-semibold active:scale-95 transition">Запази</button>
-</div>
-<p id="key-status" class="text-xs text-emerald-700 font-medium hidden">✓ Ключът е запазен на устройството!</p>
-</section>
-<section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-<label class="block text-sm font-semibold text-slate-700 mb-2">Избери клас:</label>
-<div class="grid grid-cols-3 gap-2" id="grade-selector">
-<button onclick="selectGrade(this, '1-4 клас')" class="grade-btn py-2 px-3 rounded-xl text-sm font-medium bg-emerald-600 text-white">1–4 клас</button>
-<button onclick="selectGrade(this, '5-7 клас')" class="grade-btn py-2 px-3 rounded-xl text-sm font-medium bg-slate-100 text-slate-700">5–7 клас</button>
-<button onclick="selectGrade(this, '8-12 клас')" class="grade-btn py-2 px-3 rounded-xl text-sm font-medium bg-slate-100 text-slate-700">8–12 клас</button>
-</div>
-</section>
-<section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
-<div class="flex justify-between items-center">
-<label class="block text-sm font-semibold text-slate-700">Въведи урок, задача или тема:</label>
-<button onclick="clearAll()" class="text-xs text-slate-400 hover:text-rose-600 underline">Изчисти</button>
-</div>
-<textarea id="user-input" rows="4" placeholder="Постави текст от учебника, условие на задача или тема за есе..." class="w-full p-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
-<label for="photo-input" class="flex items-center justify-center gap-2 w-full py-3 px-4 bg-orange-50 hover:bg-orange-100 active:bg-orange-200 text-orange-800 border border-orange-300 rounded-xl text-sm font-semibold transition cursor-pointer">
-<span>📷 Качи снимка или снимай</span>
-</label>
-<input type="file" id="photo-input" accept="image/*" onchange="handlePhoto(this)" class="hidden">
-<div id="photo-preview-box" class="hidden relative bg-slate-100 p-2 rounded-xl border border-slate-200 flex items-center gap-3">
-<img id="photo-preview" src="" alt="Преглед" class="w-16 h-16 object-cover rounded-lg border border-slate-300">
-<div class="flex-1">
-<p class="text-xs font-semibold text-emerald-700">✓ Снимката е готова!</p>
-<p class="text-<11px> text-slate-500">Сега избери бутон по-долу.</p>
-</div>
-<button onclick="removePhoto()" class="bg-rose-100 text-rose-700 px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
-</div>
-<p id="validation-error" class="hidden text-xs text-rose-600 font-semibold bg-rose-50 p-2.5 rounded-xl border border-rose-200">
-⚠️ Моля, първо напиши текст в полето, качи снимка или въведи API ключ!
-</p>
-</section>
-<section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-<label class="block text-sm font-semibold text-slate-700 mb-2">С какво да помогна?</label>
-<div class="grid grid-cols-2 gap-2">
-<button onclick="runMode('Урок и преразказ')" class="p-3 text-left rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-95 transition border border-emerald-200">
-<div class="font-semibold text-sm text-emerald-900">📖 Урок и преразказ</div>
-<div class="text-xs text-emerald-700 mt-0.5">Обясни ми лесно</div>
-</button>
-<button onclick="runMode('Математика / Задачи')" class="p-3 text-left rounded-xl bg-orange-50 hover:bg-orange-100 active:scale-95 transition border border-orange-200">
-<div class="font-semibold text-sm text-orange-900">🧮 Задачи</div>
-<div class="text-xs text-orange-700 mt-0.5">Стъпка по стъпка</div>
-</button>
-<button onclick="runMode('Правопис и стил')" class="p-3 text-left rounded-xl bg-teal-50 hover:bg-teal-100 active:scale-95 transition border border-teal-200">
-<div class="font-semibold text-sm text-teal-900">✍️ Правопис</div>
-<div class="text-xs text-teal-700 mt-0.5">Проверка на текст</div>
-</button>
-<button onclick="runMode('Помощ за есе')" class="p-3 text-left rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-95 transition border border-rose-200">
-<div class="font-semibold text-sm text-rose-900">💡 Есе / Съчинение</div>
-<div class="text-xs text-rose-700 mt-0.5">План и аргументи</div>
-</button>
-</div>
-</section>
-<section id="output-box" class="hidden bg-white p-4 rounded-2xl shadow-sm border border-emerald-200 space-y-3">
-<h2 id="output-title" class="font-bold text-emerald-800 text-base"></h2>
-<div id="output-content" class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap"></div>
-</section>
-<section class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2">
-<h3 class="text-sm font-semibold text-slate-700">🤖 Питай учителя</h3>
-<div class="flex gap-2">
-<input id="chat-input" type="text" placeholder="Задай уточняващ въпрос..." class="flex-1 p-2.5 border border-slate-200 rounded-xl text-sm">
-<button onclick="askTutor()" class="bg-emerald-600 text-white px-4 rounded-xl text-sm font-medium active:scale-95 transition">Питай</button>
-</div>
-<div id="chat-reply" class="text-xs text-slate-700 pt-1 whitespace-pre-wrap leading-relaxed"></div>
-</section>
-</main>
-<script>
-let currentGrade = '1-4 клас';
-let imageBase64 = null;
-let imageMime = null;
-let lastContext = '';
-window.onload = () => {
-const saved = localStorage.getItem('gemini_key');
-if (saved) {
-document.getElementById('api-key-input').value = saved;
-document.getElementById('key-status').classList.remove('hidden');
-}
-};
-function saveKey() {
-const val = document.getElementById('api-key-input').value.trim();
-if (val) {
-localStorage.setItem('gemini_key', val);
-document.getElementById('key-status').classList.remove('hidden');
-}
-}
-function selectGrade(btn, grade) {
-currentGrade = grade;
-document.querySelectorAll('.grade-btn').forEach(b => {
-b.className = 'grade-btn py-2 px-3 rounded-xl text-sm font-medium bg-slate-100 text-slate-700';
-});
-btn.className = 'grade-btn py-2 px-3 rounded-xl text-sm font-medium bg-emerald-600 text-white';
-}
-function showError(msg) {
-const errEl = document.getElementById('validation-error');
-errEl.textContent = '⚠️ ' + msg;
-errEl.classList.remove('hidden');
-}
-function hideError() {
-document.getElementById('validation-error').classList.add('hidden');
-}
-function handlePhoto(input) {
-const file = input.files && input.files<0>;
-if (!file) return;
-hideError();
-const reader = new FileReader();
-reader.onload = (e) => {
-const img = new Image();
-img.onload = () => {
-const canvas = document.createElement('canvas');
-const MAX_SIZE = 1024;
-let width = img.width;
-let height = img.height;
-if (width > height) {
-if (width > MAX_SIZE) {
-height *= MAX_SIZE / width;
-width = MAX_SIZE;
-}
-} else {
-if (height > MAX_SIZE) {
-width *= MAX_SIZE / height;
-height = MAX_SIZE;
-}
-}
-canvas.width = width;
-canvas.height = height;
-const ctx = canvas.getContext('2d');
-ctx.drawImage(img, 0, 0, width, height);
-const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-document.getElementById('photo-preview').src = dataUrl;
-document.getElementById('photo-preview-box').classList.remove('hidden');
-imageBase64 = dataUrl.split(',')<1>;
-imageMime = 'image/jpeg';
-};
-img.src = e.target.result;
-};
-reader.readAsDataURL(file);
-}
-function removePhoto() {
-imageBase64 = null;
-imageMime = null;
-document.getElementById('photo-input').value = '';
-document.getElementById('photo-preview').src = '';
-document.getElementById('photo-preview-box').classList.add('hidden');
-}
-function clearAll() {
-document.getElementById('user-input').value = '';
-removePhoto();
-hideError();
-document.getElementById('output-box').classList.add('hidden');
-document.getElementById('chat-reply').textContent = '';
-lastContext = '';
-}
-async function callGemini(promptText, includeImage = false) {
-const apiKey = document.getElementById('api-key-input').value.trim();
-if (!apiKey) {
-showError('Моля, първо въведи и запази своя Google Gemini API ключ най-горе!');
-return null;
-}
-const parts = <{ text: promptText }>;
-if (includeImage && imageBase64) {
-parts.push({
-inline_data: {
-mime_type: imageMime,
-data: imageBase64
-}
-});
-}
-const url = https://googleapis.com{apiKey};
-const response = await fetch(url, {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({
-contents: <{ parts: parts }>
-})
-});
-const data = await response.json();
-if (!response.ok) {
-throw new Error(data.error?.message || 'Грешка при връзката с Gemini API.');
-}
-return data.candidates?.<0>?.content?.parts?.<0>?.text || 'Няма получен отговор.';
-}
-async function runMode(mode) {
-const userText = document.getElementById('user-input').value.trim();
-if (!userText && !imageBase64) {
-showError('Моля, първо напиши текст в полето или качи снимка!');
-return;
-}
-hideError();
-const outBox = document.getElementById('output-box');
-const outTitle = document.getElementById('output-title');
-const outContent = document.getElementById('output-content');
-outBox.classList.remove('hidden');
-outTitle.textContent = ⏳ Обработвам (${mode})...;
-outContent.textContent = 'Моля, изчакай няколко секунди...';
-const systemPrompt = Ти си търпелив и ясен български учител за ученици в ${currentGrade}.  Режим на помощ: "${mode}".  Обяснявай на български език, съобразено с възрастта на ученика (${currentGrade}).  Използвай ясна структура, без излишно сложни термини. Ако има прикачена снимка, разчети текста или задачата от нея и отговори по нея. Въведен текст от ученика: ${userText || '(Няма въведен текст, виж снимката)'};
-try {
-const reply = await callGemini(systemPrompt, true);
-if (reply) {
-outTitle.textContent = ✅ ${mode} (${currentGrade});
-outContent.textContent = reply;
-lastContext = Задача/Урок: ${userText}\nОтговор на учителя: ${reply};
-}
-} catch (err) {
-outTitle.textContent = '❌ Възникна грешка';
-outContent.textContent = err.message;
-}
-}
-async function askTutor() {
-const question = document.getElementById('chat-input').value.trim();
-if (!question) return;
-const replyBox = document.getElementById('chat-reply');
-replyBox.textContent = '⏳ Учителят мисли...';
-const chatPrompt = Ти си български учител за ${currentGrade}.  Контекст от предишния разговор:\n${lastContext}\n Уточняващ въпрос от ученика: ${question}\n Отговори кратко, ясно и приятелски на български език.;
-try {
-const reply = await callGemini(chatPrompt, false);
-if (reply) {
-replyBox.textContent = reply;
-document.getElementById('chat-input').value = '';
-}
-} catch (err) {
-replyBox.textContent = '❌ Грешка: ' + err.message;
-}
-}
-</script>
+<body>
+  <header>
+    <img src="icon.png" alt="Лого">
+    <div><h1>Учи Лесно AI</h1><p>Твоят интелигентен помощник (1–12 клас)</p></div>
+  </header>
+  <main>
+    <section class="card key-card">
+      <label class="title" style="color:#78350f;font-size:12px">🔑 Google Gemini API Ключ:</label>
+      <div class="row">
+        <input id="api-key" type="password" placeholder="Постави ключа AIza... тук">
+        <button class="btn-amber" onclick="saveKey()">Запази</button>
+      </div>
+      <div id="key-ok" class="hidden" style="color:#047857;font-size:12px;font-weight:600;margin-top:6px">✓ Ключът е запазен!</div>
+    </section>
+
+    <section class="card">
+      <label class="title">Избери клас:</label>
+      <div class="grades">
+        <button class="grade-btn active" onclick="setGrade(this,'1-4 клас')">1–4 клас</button>
+        <button class="grade-btn" onclick="setGrade(this,'5-7 клас')">5–7 клас</button>
+        <button class="grade-btn" onclick="setGrade(this,'8-12 клас')">8–12 клас</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <label class="title" style="margin:0">Въведи урок, задача или тема:</label>
+        <button onclick="clearAll()" style="background:none;color:#64748b;font-size:12px;text-decoration:underline">Изчисти</button>
+      </div>
+      <textarea id="inp" rows="4" placeholder="Постави текст от учебника, условие на задача или тема..."></textarea>
+      <div class="photo-box">
+        <span>📷 Качи снимка на страница или тетрадка:</span>
+        <input type="file" id="photo" accept="image/*" onchange="loadImg(this)">
+      </div>
+      <div id="prev-box" class="hidden" style="display:flex;align-items:center;gap:10px;margin-top:10px;background:#f1f5f9;padding:8px;border-radius:12px">
+        <img id="prev-img" style="width:52px;height:52px;object-fit:cover;border-radius:8px">
+        <div style="flex:1;font-size:12px;font-weight:700;color:#047857">✓ Снимката е готова!</div>
+        <button onclick="delImg()" style="background:#ffe4e6;color:#be123c;padding:6px 10px">✕</button>
+      </div>
+      <div id="err" class="err hidden">⚠️ Моля, първо напиши текст или качи снимка!</div>
+    </section>
+
+    <section class="card">
+      <label class="title">С какво да помогна?</label>
+      <div class="modes">
+        <button class="mode-btn m-green" onclick="run('Урок и преразказ')"><b>📖 Урок и преразказ</b><small>Обясни ми лесно</small></button>
+        <button class="mode-btn m-orange" onclick="run('Математика / Задачи')"><b>🧮 Задачи</b><small>Стъпка по стъпка</small></button>
+        <button class="mode-btn m-teal" onclick="run('Правопис и стил')"><b>✍️ Правопис</b><small>Проверка на текст</small></button>
+        <button class="mode-btn m-rose" onclick="run('Помощ за есе')"><b>💡 Есе / Съчинение</b><small>План и аргументи</small></button>
+      </div>
+    </section>
+
+    <section id="out-box" class="card hidden" style="border-color:#6ee7b7">
+      <h2 id="out-title" style="margin:0 0 8px;font-size:16px;color:#065f46"></h2>
+      <div id="output-content"></div>
+    </section>
+
+    <section class="card">
+      <label class="title">🤖 Питай учителя</label>
+      <div class="row">
+        <input id="q-inp" type="text" placeholder="Задай уточняващ въпрос...">
+        <button class="btn-green" onclick="ask()">Питай</button>
+      </div>
+      <div id="chat-reply" style="margin-top:10px;font-size:13px"></div>
+    </section>
+  </main>
+    <script>
+    var grade='1-4 клас',img64=null;
+    window.onload=function(){var k=localStorage.getItem('gemini_key');if(k){document.getElementById('api-key').value=k;document.getElementById('key-ok').classList.remove('hidden')}};
+    function saveKey(){var v=document.getElementById('api-key').value.trim();if(v){localStorage.setItem('gemini_key',v);document.getElementById('key-ok').classList.remove('hidden')}}
+    function setGrade(b,g){grade=g;document.querySelectorAll('.grade-btn').forEach(function(x){x.classList.remove('active')});b.classList.add('active')}
+    function loadImg(el){
+      var f=el.files&&el.files[0];if(!f)return;
+      document.getElementById('err').classList.add('hidden');
+      var r=new FileReader();
+      r.onload=function(e){
+        var i=new Image();
+        i.onload=function(){
+          var c=document.createElement('canvas'),m=1200,w=i.width,h=i.height;
+          if(w>h&&w>m){h*=m/w;w=m}else if(h>m){w*=m/h;h=m}
+          c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);
+          var d=c.toDataURL('image/jpeg',0.85);
+          img64=d.split(',')[1];
+          document.getElementById('prev-img').src=d;
+          document.getElementById('prev-box').classList.remove('hidden');
+        };i.src=e.target.result;
+      };r.readAsDataURL(f);
+    }
+    function delImg(){img64=null;document.getElementById('photo').value='';document.getElementById('prev-box').classList.add('hidden')}
+    function clearAll(){document.getElementById('inp').value='';delImg();document.getElementById('out-box').classList.add('hidden');document.getElementById('chat-reply').textContent='';document.getElementById('err').classList.add('hidden')}
+    function run(mode){
+      var t=document.getElementById('inp').value.trim();
+      if(!t&&!img64){document.getElementById('err').classList.remove('hidden');return}
+      document.getElementById('err').classList.add('hidden');
+      document.getElementById('out-box').classList.remove('hidden');
+      document.getElementById('out-title').textContent=mode+' ('+grade+')';
+      var p='Ти си български учител за '+grade+'. ';
+      if(mode==='Урок и преразказ')p+='Обясни урока лесно и направи кратък преразказ с основни точки.';
+      else if(mode==='Математика / Задачи')p+='Разчети задачата и я реши подробно стъпка по стъпка.';
+      else if(mode==='Правопис и стил')p+='Провери текста за грешки, покажи поправения вариант и обясни правилата.';
+      else p+='Направи ясен план за есе или съчинение (Увод, Теза, Аргументи, Заключение).';
+      send(p+'\n\nМатериал: '+(t||'(Виж снимката)'),document.getElementById('output-content'),true);
+    }
+    function ask(){
+      var q=document.getElementById('q-inp').value.trim();if(!q)return;
+      var ctx=document.getElementById('inp').value.trim(),prev=document.getElementById('output-content').textContent;
+      document.getElementById('q-inp').value='';
+      send('Ти си учител за '+grade+'. Отговори кратко.\nУрок: '+ctx+'\nОтговор: '+prev+'\nВъпрос: '+q,document.getElementById('chat-reply'),false);
+    }
+    function send(txt,el,withImg){
+      var k=localStorage.getItem('gemini_key')||document.getElementById('api-key').value.trim();
+      if(!k){el.textContent='⚠️ Въведи API ключ най-отгоре!';return}
+      el.textContent='Учителят мисли... ⏳';
+      var parts=[{text:txt}];
+      if(withImg&&img64)parts.push({inlineData:{mimeType:'image/jpeg',data:img64}});
+      var h='generativelanguage'+'.googleapis'+'.com';
+      var u='https://'+h+'/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(k);
+      fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:parts}]})})
+      .then(function(r){return r.json()})
+      .then(function(d){
+        if(d.error)el.textContent='Грешка: '+d.error.message;
+        else if(d.candidates&&d.candidates[0])el.textContent=d.candidates[0].content.parts[0].text.split('*').join('').split('$').join('');
+        else el.textContent='Няма отговор, опитай пак.';
+      }).catch(function(){el.textContent='Грешка с интернет връзката.'});
+    }
+  </script>
 </body>
 </html>
