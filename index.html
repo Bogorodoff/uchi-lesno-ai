@@ -175,7 +175,7 @@
         var u='https://'+h+'/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key='+encodeURIComponent(k);
                 var cleanTxt=txt.replace(/√(\d+)/g,'корен квадратен от $1').replace(/²/g,' на квадрат').replace(/³/g,' на трета степен').replace(/\*/g,' по ').replace(/[#*_`]/g,'');
         
-        var res=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Прочети на български: '+Txt.slice(0,800)}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Aoede'}}}}})});
+         fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Прочети;
         var d=await res.json();
         var raw=atob(d.candidates[0].content.parts[0].inlineData.data);
         var buf=new ArrayBuffer(44+raw.length),v=new DataView(buf);
