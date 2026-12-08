@@ -162,7 +162,7 @@
       .then(function(r){return r.json()})
       .then(function(d){
         if(d.error)el.textContent='Грешка: '+d.error.message;
-        else if(d.candidates&&d.candidates[0])el.textContent=d.candidates[0].content.parts[0].text.split('*').join('').split('$').join('');
+        else if(d.candidates&&d.candidates[0])el.textContent=d.candidates[0].content.parts[0].text.split('*').join('').split('$').join('').split('#').join('');
         else el.textContent='Няма отговор, опитай пак.';
       }).catch(function(){el.textContent='Грешка с интернет връзката.'});
     }
