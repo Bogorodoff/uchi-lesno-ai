@@ -157,7 +157,7 @@
       var parts=[{text:txt}];
       if(withImg&&img64)parts.push({inlineData:{mimeType:'image/jpeg',data:img64}});
       var h='generativelanguage'+'.googleapis'+'.com';
-      var u='https://'+h+'/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(k);
+      var u='https://'+h+'/v1beta/models/gemini-3.5-flash:generateContent?key='+encodeURIComponent(k);
       fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:parts}]})})
       .then(function(r){return r.json()})
       .then(function(d){
